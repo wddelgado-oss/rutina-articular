@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f6a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rutina Articular</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1f2a2a; --muted: #5f6b6a; --line: #e3dfd6;
+    --brand: #2f6f6a; --brand-soft: #e3efed;
+    --green: #2e7d4f; --green-soft: #e4f3ea;
+    --amber: #a86a00; --amber-soft: #fbf0d9;
+    --red: #b3261e; --red-soft: #fbe4e2;
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141a1a; --card: #1d2524; --ink: #ecf1ef; --muted: #a3b0ad; --line: #2e3836;
+      --brand: #6fb8ae; --brand-soft: #1f3431;
+      --green: #6cc690; --green-soft: #1d3326;
+      --amber: #e8b14f; --amber-soft: #3a2f17;
+      --red: #f08a82; --red-soft: #3d201e;
+    }
+    button, button.danger, .set.on { color: #10201e; }
+    button.ghost { color: var(--brand); }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: calc(12px + env(safe-area-inset-top)) 18px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  header.top h1 { font-size: 21px; margin: 0; }
+  main { padding: 4px 16px 24px; max-width: 640px; margin: 0 auto; }
+  h2 { font-size: 19px; margin: 22px 0 10px; }
+  h3 { font-size: 17px; margin: 0 0 4px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 15px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; margin: 12px 0;
+  }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .grow { flex: 1; min-width: 0; }
+  button, .btn {
+    font: inherit; border: 0; border-radius: 14px; min-height: 52px; padding: 12px 18px;
+    background: var(--brand); color: #fff; font-weight: 600; cursor: pointer; width: 100%;
+  }
+  button.ghost { background: var(--brand-soft); color: var(--brand); }
+  button.danger { background: var(--red); color: #fff; }
+  button.small { min-height: 44px; padding: 8px 14px; width: auto; font-size: 15px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .stack > * + * { margin-top: 10px; }
+  .pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill.red { background: var(--red-soft); color: var(--red); }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+
+  .light { display: flex; gap: 14px; align-items: center; }
+  .dot { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+  .dot.green { background: var(--green); } .dot.amber { background: var(--amber); } .dot.red { background: var(--red); }
+  .banner { border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; }
+  .banner.amber { background: var(--amber-soft); color: var(--ink); border: 1px solid var(--amber); }
+  .banner.red { background: var(--red-soft); color: var(--ink); border: 1px solid var(--red); }
+  .banner.brand { background: var(--brand-soft); border: 1px solid var(--brand); }
+
+  .ex { border-top: 1px solid var(--line); padding: 14px 0; }
+  .ex:first-child { border-top: 0; padding-top: 0; }
+  .ex.done h3 { text-decoration: line-through; color: var(--muted); }
+  .note { font-size: 15px; background: var(--brand-soft); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+  .note.hand { background: var(--amber-soft); }
+  .sets { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .set {
+    width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--brand);
+    background: transparent; color: var(--brand); font-weight: 700; padding: 0; min-height: 0;
+  }
+  .set.on { background: var(--brand); color: #fff; }
+
+  .days { display: grid; gap: 10px; }
+  .day { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; }
+  .day.today { border: 2px solid var(--brand); }
+  .day .d { width: 46px; font-weight: 700; color: var(--brand); }
+
+  label.opt { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin: 8px 0; cursor: pointer; min-height: 52px; }
+  label.opt input { width: 24px; height: 24px; accent-color: var(--brand); flex: none; }
+  input[type=range] { width: 100%; accent-color: var(--brand); height: 36px; }
+  .scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .big { font-size: 34px; font-weight: 700; text-align: center; }
+  input[type=number] { font: inherit; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-height: 52px; }
+
+  nav.tabs {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; background: var(--card);
+    border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.tabs a { text-align: center; padding: 10px 2px 12px; color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; min-height: 64px; }
+  nav.tabs a span { display: block; font-size: 22px; line-height: 1.2; }
+  nav.tabs a.on { color: var(--brand); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; border-radius: 22px 22px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
+  .timer { font-size: 72px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; margin: 10px 0; }
+  ul.clean { padding-left: 20px; margin: 6px 0; }
+  ul.clean li { margin: 4px 0; }
+  .hist { font-size: 15px; }
+  .hist b { font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Rutina Articular</h1>
+  <button class="small danger" id="flagBtn" aria-label="Banderas rojas">⚠ Alarmas</button>
+</header>
+<main id="view"></main>
+<nav class="tabs" id="tabs">
+  <a href="#hoy" data-t="hoy"><span>☀</span>Hoy</a>
+  <a href="#semana" data-t="semana"><span>▦</span>Semana</a>
+  <a href="#manos" data-t="manos"><span>✋</span>Manos</a>
+  <a href="#registro" data-t="registro"><span>✎</span>Registro</a>
+  <a href="#perfil" data-t="perfil"><span>⚙</span>Perfil</a>
+</nav>
+<div id="modal"></div>
+
+<script>
+/* ============================================================
+   CONTENIDO CLÍNICO (tomado de las notas del notebook)
+   ============================================================ */
+const DAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const SHORT = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const ORDER = [1,2,3,4,5,6,0];
+
+const STD = { s: 3, r: '10–12', rest: 90 }; // 3 × 10–12, RPE 6–7, descanso 90 s
+
+const GYM = {
+  1: { t: 'Fuerza: piernas y core', kind: 'fuerza', ex: [
+    { id: 'g1a', n: 'Bicicleta reclinada (calentamiento)', d: '10 min suave', min: 10,
+      alt: { manos: { note: 'No apoyes el peso del torso sobre el manillar.' } } },
+    { id: 'g1b', n: 'Prensa de piernas inclinada a 45°', ...STD, note: 'Limita la flexión de rodilla a 90°.', tags: ['rodilla'] },
+    { id: 'g1c', n: 'Peso muerto rumano con mancuernas (agarre neutro) o Hip Thrust', ...STD, tags: ['agarre', 'tronco'],
+      alt: { manos: { n: 'Hip Thrust', note: 'Elige Hip Thrust: no necesita agarre manual.' } } },
+    { id: 'g1d', n: 'Abducción de cadera en polea o banda', ...STD },
+    { id: 'g1e', n: 'Plancha frontal sobre antebrazos', s: 3, hold: 25, d: '20–30 s', rest: 60, tags: ['tronco'],
+      note: 'Apoya los antebrazos, nunca las manos: protege las muñecas.' }
+  ]},
+  2: { t: 'Aeróbico de bajo impacto', kind: 'cardio', ex: [
+    { id: 'g2a', n: 'Elíptica o caminata a ritmo moderado (superficie blanda)', d: '20–30 min continuos al 60–70 % de la FC máxima', min: 25,
+      alt: { manos: { note: 'En la elíptica no aprietes los manerales.' } } },
+    { id: 'g2b', n: 'Estiramientos estáticos suaves', d: '20 s cada uno, sin dolor', hold: 20 }
+  ]},
+  3: { t: 'Fuerza: tren superior y control cervical', kind: 'fuerza', ex: [
+    { id: 'g3a', n: 'Remo ergómetro suave (calentamiento)', d: '8 min', min: 8, tags: ['agarre'],
+      alt: { manos: { n: 'Bicicleta reclinada (calentamiento)', note: 'El remo ergómetro exige agarre; cámbialo si duelen las manos.' } } },
+    { id: 'g3b', n: 'Remo sentado en polea baja, maneral en V (agarre neutro)', ...STD, tags: ['agarre'],
+      alt: { manos: { note: 'Usa correas de tracción (straps) obligatoriamente para descargar los dedos.' } } },
+    { id: 'g3c', n: 'Press de banca con mancuernas (agarre neutro) o Chest Press guiado', ...STD, tags: ['agarre'],
+      alt: { manos: { n: 'Chest Press en máquina', note: 'Empuja con la palma abierta, sin cerrar el puño.' } } },
+    { id: 'g3d', n: 'Jalón frontal al pecho en polea alta', ...STD, tags: ['agarre'],
+      alt: { manos: { note: 'Usa correas de tracción (straps) obligatoriamente.' } } },
+    { id: 'g3e', n: 'Chin-tucks supinos (retracción cervical suave)', s: 5, hold: 6, d: '5 repeticiones de 6 s', rest: 10 },
+    { id: 'g3f', n: 'Bird-Dog', ...STD,
+      alt: { manos: { note: 'Palmas planas o apoyo sobre antebrazos; nunca sobre los nudillos.' } } }
+  ]},
+  4: { t: 'Hidroterapia y Pilates terapéutico', kind: 'suave', d: '45 min totales, ejecución fluida, sin impactos ni cargas compresivas', ex: [
+    { id: 'g4a', n: 'Movilidad activa y resistencia en piscina templada (32 °C)', d: '≈ 20 min', min: 20 },
+    { id: 'g4b', n: 'Pilates en colchoneta: alineación postural y control lumbopélvico', d: '≈ 25 min', min: 25 }
+  ]},
+  5: { t: 'Fuerza global e integración funcional', kind: 'fuerza', d: 'Excéntrico (bajada) controlado en 3 segundos', ex: [
+    { id: 'g5a', n: 'Calentamiento dinámico', d: '10 min', min: 10 },
+    { id: 'g5b', n: 'Goblet Squat a banco (mancuerna al pecho, tope a 90°)', ...STD, tags: ['agarre', 'rodilla'],
+      alt: { manos: { n: 'Prensa de piernas a 45° o levantarse del banco sin peso', note: 'Sostener la mancuerna al pecho carga muñecas y dedos.' } } },
+    { id: 'g5c', n: 'Press de hombros sentado con mancuernas (agarre neutro)', ...STD, tags: ['agarre'],
+      alt: { manos: { note: 'Peso ligero, palmas enfrentadas y empuñadura acolchada; si molesta, omítelo hoy.' } } },
+    { id: 'g5d', n: 'Pull-Over con mancuerna', ...STD, tags: ['agarre'],
+      alt: { manos: { note: 'Si sostener la mancuerna molesta en dedos o muñecas, omítelo hoy.' } } },
+    { id: 'g5e', n: 'Extensión de tríceps en polea', ...STD, tags: ['agarre'],
+      alt: { manos: { note: 'Maneral grueso, sin apretar; si duele, omítelo.' } } },
+    { id: 'g5f', n: 'Curl tipo martillo', ...STD, tags: ['agarre'],
+      alt: { manos: { note: 'Agarre neutro con empuñadura acolchada; si duele, omítelo.' } } }
+  ]},
+  6: { t: 'Restauración activa', kind: 'suave', d: 'Muy baja intensidad, sin cargas externas', ex: [
+    { id: 'g6a', n: 'Caminata libre en entorno natural', d: '30 min', min: 30 },
+    { id: 'g6b', n: 'Rango de movimiento activo guiado por la respiración', d: '10 min', min: 10 }
+  ]},
+  0: { t: 'Descanso total', kind: 'descanso', d: 'Recuperación de tejidos y descanso neuromuscular.', ex: [] }
+};
+
+const HOME = {
+  1: { t: 'Piernas y equilibrio', kind: 'fuerza', d: 'Ejecución lenta y controlada', ex: [
+    { id: 'c1a', n: 'Sentarse y levantarse de una silla', s: 3, r: '10', rest: 60, note: 'Sin usar las manos si es posible.', tags: ['rodilla'] },
+    { id: 'c1b', n: 'Subir y bajar un escalón (bajada lenta)', s: 3, r: '8 por pierna', rest: 60, note: 'Sube liderando con la pierna más afectada; sujétate de la barandilla si hace falta.', tags: ['rodilla'] },
+    { id: 'c1c', n: 'Puente de glúteos', s: 3, r: '10–12', rest: 60 },
+    { id: 'c1d', n: 'Apertura de rodillas de lado', s: 3, r: '10–12', rest: 60, needs: 'banda', d: 'Con banda elástica alrededor de los muslos' },
+    { id: 'c1e', n: 'Equilibrio en un pie (sujetando la encimera)', s: 3, hold: 20, d: 'De 10 s hasta llegar a 30 s', rest: 30,
+      alt: { manos: { note: 'Apoya suavemente la palma o el antebrazo, sin agarrar.' } } },
+    { id: 'c1f', n: 'Caminar talón-punta por el pasillo', s: 3, r: '1 recorrido', rest: 30 }
+  ]},
+  2: { t: 'Cardio suave', kind: 'cardio', ex: [
+    { id: 'c2a', n: 'Bicicleta estática', d: '20–30 min a ritmo moderado', min: 25, needs: 'bici',
+      fallback: { n: 'Caminata en superficie blanda', d: '20–30 min a ritmo moderado' },
+      alt: { manos: { note: 'Manos relajadas; no apoyes peso en el manillar.' } } },
+    { id: 'c2b', n: 'Estiramientos suaves', d: '20–30 s cada uno, sin dolor', hold: 25 }
+  ]},
+  3: { t: 'Tren superior, core y cuello', kind: 'fuerza', ex: [
+    { id: 'c3a', n: 'Retracciones escapulares con banda', s: 2, r: '10', rest: 60, needs: 'banda',
+      note: 'Pasa la banda alrededor de antebrazos o muñecas en lugar de apretarla con los dedos.' },
+    { id: 'c3b', n: 'Brazos con banda o mancuernas ligeras (0,5–3 kg)', s: 2, r: '10', rest: 60, tags: ['agarre'],
+      d: 'Sube la resistencia solo cuando completes las series con facilidad',
+      alt: { manos: { n: 'Brazos con banda alrededor de los antebrazos', note: 'Evita sujetar mancuernas con los dedos.' } } },
+    { id: 'c3c', n: 'Plancha sobre antebrazos y rodillas', s: 3, hold: 25, d: '20–30 s', rest: 45, tags: ['tronco'],
+      note: 'Nunca sobre las manos con la muñeca doblada hacia atrás.' },
+    { id: 'c3d', n: 'Bird-Dog en cuadrupedia', s: 3, r: '8 por lado', rest: 45,
+      alt: { manos: { note: 'Palmas planas o apoyo sobre antebrazos.' } } },
+    { id: 'c3e', n: 'Chin-tucks boca arriba', s: 5, hold: 6, d: '5 repeticiones de 6 s', rest: 10 }
+  ]},
+  4: { t: 'Pilates en colchoneta', kind: 'suave', d: 'Core, alineación de la columna y control postural', ex: [
+    { id: 'c4a', n: 'Sesión de Pilates en colchoneta', d: '25–50 min', min: 30,
+      note: 'Evita los abdominales tradicionales (crunches): fuerzan el cuello.' }
+  ]},
+  5: { t: 'Fuerza global', kind: 'fuerza', d: 'Ejecución lenta y controlada', ex: [
+    { id: 'c5a', n: 'Sentarse y levantarse de una silla', s: 3, r: '10', rest: 60, tags: ['rodilla'] },
+    { id: 'c5b', n: 'Puente de glúteos', s: 3, r: '10–12', rest: 60 },
+    { id: 'c5c', n: 'Elevación lateral de pierna acostada', s: 3, r: '10 por lado', rest: 45 },
+    { id: 'c5d', n: 'Brazos con banda o mancuernas ligeras (0,5–3 kg)', s: 2, r: '10', rest: 60, tags: ['agarre'],
+      alt: { manos: { n: 'Brazos con banda alrededor de los antebrazos', note: 'Evita sujetar mancuernas con los dedos.' } } },
+    { id: 'c5e', n: 'Plancha lateral sobre rodillas', s: 2, hold: 20, d: '20 s por lado', rest: 45, tags: ['tronco'] },
+    { id: 'c5f', n: 'Bird-Dog en cuadrupedia', s: 3, r: '8 por lado', rest: 45,
+      alt: { manos: { note: 'Palmas planas o apoyo sobre antebrazos.' } } }
+  ]},
+  6: { t: 'Restauración activa', kind: 'suave', ex: [
+    { id: 'c6a', n: 'Caminata tranquila', d: '30 min a baja intensidad', min: 30 },
+    { id: 'c6b', n: 'Movilidad suave de las articulaciones más rígidas', d: '10 min, estiramientos de 20–30 s', min: 10 }
+  ]},
+  0: GYM[0]
+};
+
+const FLARE = { t: 'Modo brote: isométricos y movilidad', kind: 'brote',
+  d: 'Sin carga dinámica en la articulación inflamada. Esfuerzo al 30–50 % y en ángulos cómodos.', ex: [
+    { id: 'f1', n: 'Isométrico de cuádriceps (rodilla estirada, aprieta el muslo)', s: 5, hold: 6, d: '5 × 6 s al 30–50 %', rest: 10 },
+    { id: 'f2', n: 'Isométrico de glúteos (acostada, aprieta los glúteos)', s: 5, hold: 6, d: '5 × 6 s al 30–50 %', rest: 10 },
+    { id: 'f3', n: 'Isométrico de hombro: empuja el antebrazo contra la pared', s: 5, hold: 6, d: '5 × 6 s al 30–50 %', rest: 10,
+      note: 'Usa el antebrazo, no la mano.' },
+    { id: 'f4', n: 'Movilización suave en rango cómodo, sin carga', d: '5–10 min', min: 8 },
+    { id: 'f5', n: 'Hidroterapia ligera (opcional)', d: '15–20 min en agua templada', min: 15 },
+    { id: 'f6', n: 'Frío local después de la sesión', d: 'Envuelto en un paño, sobre la articulación inflamada', min: 10 }
+  ]};
+
+const HAND = [
+  { id: 'h1', n: 'Calor húmedo o ducha tibia', d: '5–10 min antes de mover las manos', min: 5, brote: true },
+  { id: 'h2', n: 'Abrir y cerrar los dedos suavemente', d: '10 repeticiones', brote: true },
+  { id: 'h3', n: 'Separar y juntar los dedos', d: '10 repeticiones', brote: true },
+  { id: 'h4', n: 'Tocar con el pulgar la punta de cada dedo', d: '5 rondas', brote: true },
+  { id: 'h5', n: 'Rodar la palma sobre una pelota pequeña', d: 'Adelante, atrás y a los lados, 1 min', hold: 60, brote: true },
+  { id: 'h6', n: 'Deslizamiento tendinoso', d: 'Mano recta → puño en gancho → puño plano → puño completo suave. 5–10 secuencias lentas.', brote: false,
+    why: 'Solo en periodos sin brote agudo.' },
+  { id: 'h7', n: 'Apretar masilla terapéutica o pelota de espuma', d: '2 × 10, 2–3 días por semana', brote: false, stable: true,
+    why: 'Solo en fase estable. Detente ante cualquier presión articular.' }
+];
+
+const RED_FLAGS = [
+  'Hormigueo o adormecimiento en brazos, manos o dedos',
+  'Dolor que se irradia hacia el brazo',
+  'Dolor de cabeza en la nuca (occipital)',
+  'Vértigo o mareo',
+  'Pérdida de fuerza o de función de forma súbita',
+  'Aumento marcado de calor y enrojecimiento en una articulación'
+];
+
+const AVOID = [
+  'Sentadilla trasera con barra',
+  'Peso muerto desde el suelo',
+  'Abdominales tradicionales (crunches): flexionan y traccionan el cuello',
+  'Flexiones o planchas sobre las manos con la muñeca doblada hacia atrás',
+  'Pinza con los dedos a alta presión y agarres cerrados fuertes'
+];
+
+const JOINTS = {
+  ninguna: 'Ninguna en particular',
+  manos: 'Manos y muñecas',
+  rodillas: 'Rodillas',
+  caderas: 'Caderas',
+  cervical: 'Cuello (columna cervical)'
+};
+const JOINT_NOTES = {
+  rodillas: { tag: 'rodilla', note: 'Rodillas: rango sin dolor y flexión máxima a 90°.' },
+  cervical: { tag: 'tronco', note: 'Cuello: mantén la cabeza alineada; detente ante hormigueo o mareo.' }
+};
+
+/* ============================================================
+   ESTADO (guardado en este dispositivo)
+   ============================================================ */
+const KEY = 'rutina-articular-v1';
+const blank = () => ({
+  profile: null, flare: false, reduce: false,
+  logs: [], hand: {}, alerts: []
+});
+let S;
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const dow = () => new Date().getDay();
+const fmtDate = (iso) => new Date(iso + 'T12:00').toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* Construye la sesión de un día según el perfil, el modo brote y la reducción */
+function planFor(day) {
+  const p = S.profile;
+  if (S.flare && day !== 0) return { ...FLARE, day };
+  const base = (p.lugar === 'casa' ? HOME : GYM)[day];
+  const ex = base.ex.map((e) => {
+    let x = { ...e, notes: [] };
+    if (x.note) x.notes.push({ t: x.note });
+    if (x.needs && !p.eq[x.needs]) {
+      if (x.fallback) Object.assign(x, x.fallback);
+      else x.notes.push({ t: 'Sin ' + x.needs + ': hazlo sin material o con una toalla, sin agarrar con los dedos.' });
+    }
+    const alt = x.alt && x.alt[p.joint];
+    if (alt) {
+      if (alt.n) { x.orig = x.n; x.n = alt.n; }
+      if (alt.note) x.notes.push({ t: alt.note, hand: true });
+    }
+    const jn = JOINT_NOTES[p.joint];
+    if (jn && (x.tags || []).includes(jn.tag)) x.notes.push({ t: jn.note, hand: true });
+    if (!p.cervicalOk && (x.tags || []).includes('tronco'))
+      x.notes.push({ t: 'Pendiente el tamizaje cervical: no cargues el tronco hasta tener autorización médica.', hand: true });
+    if (S.reduce && x.s) {
+      x.s = Math.max(1, x.s - 1);
+      x.reduced = true;
+    }
+    return x;
+  });
+  return { ...base, ex, day };
+}
+
+function dose(x) {
+  const parts = [];
+  if (x.s && x.r) parts.push(`${x.s} × ${x.r}`);
+  else if (x.s && x.hold) parts.push(`${x.s} × ${x.hold} s`);
+  if (x.d) parts.push(x.d);
+  if (x.s && x.r && S.profile && !S.flare) parts.push(S.reduce ? 'RPE 5–6' : 'RPE 6–7');
+  if (x.rest && x.s && x.r) parts.push(`descanso ${x.rest} s`);
+  return parts.join(' · ');
+}
+
+/* Semáforo: rojo = brote o alarma hoy, ámbar = volumen reducido, verde = normal */
+function light() {
+  const alertToday = S.alerts.some((a) => a.date === today());
+  if (alertToday) return { c: 'red', t: 'Detén el ejercicio', s: 'Registraste una señal de alarma hoy. Consulta a tu médico antes de seguir.' };
+  if (S.flare) return { c: 'red', t: 'Modo brote activo', s: 'Solo isométricos suaves, movilidad y frío local.' };
+  if (S.reduce) return { c: 'amber', t: 'Baja el volumen', s: 'Tu última sesión dejó molestias. Hoy: una serie menos y RPE 5–6.' };
+  return { c: 'green', t: 'Adelante', s: 'Entrena a RPE 6–7: deja 3–4 repeticiones en reserva.' };
+}
+
+function pendingCheck() {
+  return [...S.logs].reverse().find((l) => l.post && !l.check && l.date < today());
+}
+
+/* ============================================================
+   VISTAS
+   ============================================================ */
+const $view = document.getElementById('view');
+const $modal = document.getElementById('modal');
+
+function setTab(t) {
+  document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.t === t));
+}
+
+function render() {
+  if (!S.profile || !S.profile.done) return viewOnboarding();
+  const t = (location.hash || '#hoy').slice(1);
+  setTab(t.split('/')[0]);
+  document.getElementById('tabs').style.display = '';
+  if (t === 'hoy') return viewHoy();
+  if (t === 'semana') return viewSemana();
+  if (t.startsWith('sesion/')) return viewSesion(+t.split('/')[1]);
+  if (t === 'manos') return viewManos();
+  if (t === 'registro') return viewRegistro();
+  if (t === 'perfil') return viewPerfil();
+  location.hash = '#hoy';
+}
+
+function viewOnboarding() {
+  document.getElementById('tabs').style.display = 'none';
+  const p = S.profile || { lugar: 'gym', joint: 'ninguna', eq: {}, cervicalOk: false };
+  $view.innerHTML = `
+    <h2>Configura tu rutina</h2>
+    <p class="muted">La app adapta los ejercicios a tu caso. Puedes cambiarlo después en Perfil.</p>
+    ${profileForm(p)}
+    <div class="banner brand">
+      <p><b>Importante.</b> Esta app organiza una rutina; no reemplaza la valoración de tu reumatólogo o fisioterapeuta.
+      Antes de hacer fuerza con el tronco necesitas una evaluación de la columna cervical (radiografías dinámicas o resonancia).</p>
+    </div>
+    <button id="saveP">Empezar</button>`;
+  bindProfile();
+}
+
+function profileForm(p) {
+  const radios = (name, opts, val) => Object.entries(opts).map(([k, v]) =>
+    `<label class="opt"><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''}><span>${v}</span></label>`).join('');
+  const eq = { banda: 'Banda elástica', mancuernas: 'Mancuernas ligeras', bici: 'Bicicleta estática', colchoneta: 'Colchoneta' };
+  return `
+    <h3 style="margin-top:18px">¿Dónde entrenas?</h3>
+    ${radios('lugar', { gym: 'Gimnasio', casa: 'En casa' }, p.lugar)}
+    <h3 style="margin-top:18px">¿Qué articulación te molesta más?</h3>
+    ${radios('joint', JOINTS, p.joint)}
+    <h3 style="margin-top:18px">Material que tienes en casa</h3>
+    ${Object.entries(eq).map(([k, v]) => `<label class="opt"><input type="checkbox" name="eq" value="${k}" ${p.eq[k] ? 'checked' : ''}><span>${v}</span></label>`).join('')}
+    <h3 style="margin-top:18px">Seguridad cervical</h3>
+    <label class="opt"><input type="checkbox" id="cerv" ${p.cervicalOk ? 'checked' : ''}><span>Ya tengo la evaluación cervical y autorización médica para hacer fuerza</span></label>`;
+}
+
+function bindProfile() {
+  document.getElementById('saveP').onclick = () => {
+    const v = (n) => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+    const eq = {};
+    document.querySelectorAll('input[name=eq]:checked').forEach((i) => { eq[i.value] = true; });
+    S.profile = { done: true, lugar: v('lugar') || 'gym', joint: v('joint') || 'ninguna', eq, cervicalOk: document.getElementById('cerv').checked };
+    save();
+    location.hash = '#hoy';
+    render();
+  };
+}
+
+function viewHoy() {
+  const d = dow();
+  const plan = planFor(d);
+  const L = light();
+  const pc = pendingCheck();
+  const doneToday = S.logs.find((l) => l.date === today() && l.post);
+  const handDone = S.hand[today()];
+  $view.innerHTML = `
+    <p class="muted" style="margin-top:6px">${DAYS[d]}, ${fmtDate(today())}</p>
+    <div class="card light">
+      <div class="dot ${L.c}" aria-hidden="true"></div>
+      <div class="grow"><h3>${L.t}</h3><p class="muted">${L.s}</p></div>
+    </div>
+    ${pc ? `<div class="banner amber stack">
+        <h3>¿Cómo quedaste después de la sesión del ${fmtDate(pc.date)}?</h3>
+        <p class="muted">La regla de las 24 horas decide si hoy bajas el volumen.</p>
+        <button id="doCheck">Responder (2 preguntas)</button></div>` : ''}
+    ${!S.profile.cervicalOk ? `<div class="banner amber"><b>Falta el tamizaje cervical.</b> No hagas cargas con el tronco hasta tener la evaluación de la columna cervical.</div>` : ''}
+    <div class="card stack">
+      <span class="pill ${S.flare ? 'red' : ''}">${S.flare ? 'Modo brote' : (S.profile.lugar === 'casa' ? 'En casa' : 'Gimnasio')}</span>
+      <h3>${esc(plan.t)}</h3>
+      ${plan.d ? `<p class="muted">${esc(plan.d)}</p>` : ''}
+      ${plan.ex.length ? `<p class="muted">${plan.ex.length} ejercicios${S.reduce && !S.flare ? ' · volumen reducido' : ''}</p>` : ''}
+      ${plan.kind === 'descanso' ? '' : doneToday
+        ? `<span class="pill green">Sesión de hoy registrada</span><button class="ghost" onclick="location.hash='#sesion/${d}'">Ver la sesión</button>`
+        : S.logs.some((l) => l.date === today() && l.day === d && !l.post)
+        ? `<button onclick="location.hash='#sesion/${d}'">Continuar sesión</button>`
+        : `<button onclick="startSession(${d})">Empezar sesión</button>`}
+    </div>
+    <div class="card row">
+      <div class="grow"><h3>Movilidad de manos</h3><p class="muted">${handDone ? 'Hecha hoy ✓' : 'Rutina diaria de 10–15 min'}</p></div>
+      <button class="small ghost" onclick="location.hash='#manos'">${handDone ? 'Ver' : 'Hacer'}</button>
+    </div>
+    <div class="card stack">
+      <div class="row"><div class="grow"><h3>Modo brote</h3>
+      <p class="muted">Actívalo si una articulación está caliente, roja o hinchada.</p></div></div>
+      <button class="${S.flare ? '' : 'ghost'}" id="flareBtn">${S.flare ? 'Desactivar modo brote' : 'Activar modo brote'}</button>
+    </div>`;
+  if (pc) document.getElementById('doCheck').onclick = () => checkSheet(pc);
+  document.getElementById('flareBtn').onclick = () => { S.flare = !S.flare; save(); render(); };
+}
+
+function viewSemana() {
+  const d = dow();
+  const lugar = S.profile.lugar === 'casa' ? HOME : GYM;
+  $view.innerHTML = `
+    <h2>Semana ${S.profile.lugar === 'casa' ? 'en casa' : 'en gimnasio'}</h2>
+    <p class="muted">3 días de fuerza alternados con bajo impacto y movilidad.${S.flare ? ' <b>Modo brote activo:</b> todos los días de entrenamiento usan la sesión de brote.' : ''}</p>
+    <div class="days">
+      ${ORDER.map((k) => {
+        const lastDone = S.logs.some((l) => l.date === today() && l.day === k && l.post);
+        return `<div class="day ${k === d ? 'today' : ''}" onclick="location.hash='#sesion/${k}'">
+          <div class="d">${SHORT[k]}</div>
+          <div class="grow"><b>${esc(lugar[k].t)}</b><div class="muted">${lugar[k].ex.length ? lugar[k].ex.length + ' ejercicios' : 'Descanso'}</div></div>
+          ${k === d ? `<span class="pill ${lastDone ? 'green' : ''}">${lastDone ? 'Hecho' : 'Hoy'}</span>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    <h2>Evita siempre</h2>
+    <div class="card"><ul class="clean">${AVOID.map((a) => `<li>${a}</li>`).join('')}</ul></div>`;
+}
+
+/* --- Sesión --- */
+let live = null; // { day, logIdx, sets: {id: [bool]}, done: {id: bool} }
+
+function startSession(day) {
+  sheet(`
+    <h2 style="margin-top:0">Antes de empezar</h2>
+    <p class="muted">Tres preguntas rápidas para ajustar la sesión.</p>
+    <h3 style="margin-top:16px">Dolor articular ahora</h3>
+    <div class="big" id="pv">2</div>
+    <input type="range" id="pain" min="0" max="10" value="2" oninput="pv.textContent=this.value">
+    <div class="scale"><span>0 nada</span><span>10 máximo</span></div>
+    <h3 style="margin-top:16px">Rigidez al despertar (minutos)</h3>
+    <input type="number" id="stiff" inputmode="numeric" min="0" placeholder="Ej. 20">
+    <label class="opt" style="margin-top:16px"><input type="checkbox" id="hot"><span>Tengo una articulación caliente, roja o hinchada</span></label>
+    <div class="stack" style="margin-top:16px">
+      <button id="go">Continuar</button>
+      <button class="ghost" onclick="closeSheet()">Cancelar</button>
+    </div>`);
+  document.getElementById('go').onclick = () => {
+    const pre = { pain: +document.getElementById('pain').value, stiff: +document.getElementById('stiff').value || 0, hot: document.getElementById('hot').checked };
+    if (pre.hot && !S.flare) {
+      sheet(`
+        <h2 style="margin-top:0">Posible brote inflamatorio</h2>
+        <p>Con una articulación caliente, roja o hinchada no se hace carga dinámica en esa zona. Lo indicado son isométricos suaves (30–50 % del esfuerzo), movilidad suave y frío local.</p>
+        <div class="stack" style="margin-top:16px">
+          <button id="toFlare">Cambiar a modo brote</button>
+          <button class="ghost" id="keep">Seguir con la sesión normal</button>
+        </div>`);
+      document.getElementById('toFlare').onclick = () => { S.flare = true; begin(day, pre); };
+      document.getElementById('keep').onclick = () => begin(day, pre);
+    } else begin(day, pre);
+  };
+}
+
+function begin(day, pre) {
+  const plan = planFor(day);
+  S.logs.push({ date: today(), day, title: plan.t, flare: S.flare, reduce: S.reduce, pre, done: [] });
+  save();
+  closeSheet();
+  live = { day, logIdx: S.logs.length - 1, sets: {}, done: {} };
+  location.hash = '#sesion/' + day;
+  render();
+}
+
+function viewSesion(day) {
+  if (!live) {
+    const idx = S.logs.findIndex((l) => l.date === today() && l.day === day && !l.post);
+    if (idx >= 0) live = { day, logIdx: idx, sets: {}, done: {} };
+  }
+  const plan = planFor(day);
+  const isLive = live && live.day === day && S.logs[live.logIdx] && !S.logs[live.logIdx].post;
+  $view.innerHTML = `
+    <p class="muted" style="margin-top:6px"><a href="#semana" style="color:var(--brand)">← Semana</a> · ${DAYS[day]}</p>
+    <h2 style="margin-top:6px">${esc(plan.t)}</h2>
+    ${plan.d ? `<p class="muted">${esc(plan.d)}</p>` : ''}
+    ${S.reduce && !S.flare && plan.kind !== 'descanso' ? `<div class="banner amber">Volumen reducido por la regla de las 24 h: una serie menos y RPE 5–6.</div>` : ''}
+    ${plan.kind === 'descanso' ? `<div class="card"><p>${esc(plan.d)}</p></div>` : `
+    <div class="card">
+      ${plan.ex.map((x) => exHTML(x, isLive)).join('')}
+    </div>
+    ${isLive ? `<button id="finish">Terminar sesión</button>`
+      : (day === dow() ? `<button onclick="startSession(${day})">Empezar esta sesión</button>`
+      : `<p class="muted">Vista previa. Puedes empezarla el ${DAYS[day].toLowerCase()}.</p>`)}`}`;
+  if (isLive) {
+    document.getElementById('finish').onclick = finishSheet;
+    $view.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => {
+      const [id, i] = b.dataset.set.split(':');
+      const arr = live.sets[id] = live.sets[id] || [];
+      arr[i] = !arr[i];
+      const x = plan.ex.find((e) => e.id === id);
+      if (arr[i] && x.hold) timer(x.hold, 'Sostén: ' + x.n, x.rest);
+      else if (arr[i] && x.rest && arr.filter(Boolean).length < x.s) timer(x.rest, 'Descanso');
+      live.done[id] = arr.filter(Boolean).length >= x.s;
+      render();
+    });
+    $view.querySelectorAll('[data-done]').forEach((b) => b.onclick = () => {
+      const id = b.dataset.done;
+      live.done[id] = !live.done[id];
+      render();
+    });
+  }
+  $view.querySelectorAll('[data-timer]').forEach((b) => b.onclick = () => {
+    const [sec, label] = [+b.dataset.timer, b.dataset.label];
+    timer(sec, label);
+  });
+}
+
+function exHTML(x, isLive) {
+  const done = isLive && live.done[x.id];
+  const notes = x.notes || (x.note ? [{ t: x.note }] : []);
+  let ctrl = '';
+  if (isLive && x.s) {
+    const arr = live.sets[x.id] || [];
+    ctrl = `<div class="sets">${Array.from({ length: x.s }, (_, i) =>
+      `<button class="set ${arr[i] ? 'on' : ''}" data-set="${x.id}:${i}" aria-label="Serie ${i + 1}">${i + 1}</button>`).join('')}</div>`;
+  } else if (isLive) {
+    ctrl = `<div class="row" style="margin-top:10px">
+      ${x.min ? `<button class="small ghost" data-timer="${x.min * 60}" data-label="${esc(x.n)}">⏱ ${x.min} min</button>` : ''}
+      ${x.hold && !x.s ? `<button class="small ghost" data-timer="${x.hold}" data-label="${esc(x.n)}">⏱ ${x.hold} s</button>` : ''}
+      <button class="small ${done ? '' : 'ghost'}" data-done="${x.id}">${done ? 'Hecho ✓' : 'Marcar hecho'}</button></div>`;
+  }
+  return `<div class="ex ${done ? 'done' : ''}">
+    <h3>${esc(x.n)}</h3>
+    ${x.orig ? `<p class="muted">En lugar de: ${esc(x.orig)}</p>` : ''}
+    <p class="muted">${esc(dose(x))}</p>
+    ${notes.map((n) => `<div class="note ${n.hand ? 'hand' : ''}">${esc(n.t)}</div>`).join('')}
+    ${ctrl}
+  </div>`;
+}
+
+function finishSheet() {
+  sheet(`
+    <h2 style="margin-top:0">Al terminar</h2>
+    <h3>Dolor articular ahora</h3>
+    <div class="big" id="pv2">2</div>
+    <input type="range" id="pain2" min="0" max="10" value="2" oninput="pv2.textContent=this.value">
+    <div class="scale"><span>0 nada</span><span>10 máximo</span></div>
+    <h3 style="margin-top:16px">¿Qué tan duro fue? (RPE)</h3>
+    <div class="big" id="rv">6</div>
+    <input type="range" id="rpe" min="1" max="10" value="6" oninput="rv.textContent=this.value">
+    <div class="scale"><span>1 muy fácil</span><span>10 al límite</span></div>
+    <label class="opt" style="margin-top:16px"><input type="checkbox" id="sharp"><span>Sentí dolor punzante durante la sesión</span></label>
+    <div class="stack" style="margin-top:16px">
+      <button id="save2">Guardar sesión</button>
+      <button class="ghost" onclick="closeSheet()">Volver</button>
+    </div>`);
+  document.getElementById('save2').onclick = () => {
+    const log = S.logs[live.logIdx];
+    log.post = { pain: +document.getElementById('pain2').value, rpe: +document.getElementById('rpe').value, sharp: document.getElementById('sharp').checked };
+    log.done = Object.keys(live.done).filter((k) => live.done[k]);
+    if (log.post.sharp) S.reduce = true;
+    save();
+    live = null;
+    closeSheet();
+    sheet(`
+      <h2 style="margin-top:0">Sesión guardada</h2>
+      <p>Mañana la app te preguntará cómo amaneciste para aplicar la regla de las 24 horas.</p>
+      ${log.post.sharp ? '<div class="banner amber">Como hubo dolor punzante, la próxima sesión baja el volumen automáticamente.</div>' : ''}
+      <p class="muted">Si aparece molestia, puedes aplicar frío local envuelto en un paño.</p>
+      <button onclick="closeSheet();location.hash='#hoy'">Listo</button>`);
+  };
+}
+
+/* Regla de las 2 h / 24 h */
+function checkSheet(log) {
+  sheet(`
+    <h2 style="margin-top:0">Regla de las 24 horas</h2>
+    <p class="muted">Sesión del ${fmtDate(log.date)}: ${esc(log.title)}</p>
+    <label class="opt"><input type="checkbox" id="q1"><span>El dolor o la rigidez articular duró más de 1–2 horas después de entrenar</span></label>
+    <label class="opt"><input type="checkbox" id="q2"><span>A la mañana siguiente tuve más rigidez o hinchazón visible</span></label>
+    <p class="muted">La fatiga o el dolor muscular leve son normales y no cuentan.</p>
+    <div class="stack" style="margin-top:16px"><button id="saveC">Guardar</button></div>`);
+  document.getElementById('saveC').onclick = () => {
+    const q1 = document.getElementById('q1').checked, q2 = document.getElementById('q2').checked;
+    log.check = { longPain: q1, swelling: q2, date: today() };
+    S.reduce = q1 || q2 || (log.post && log.post.sharp) || false;
+    save();
+    closeSheet();
+    render();
+  };
+}
+
+/* --- Manos --- */
+function viewManos() {
+  const flare = S.flare;
+  const done = S.hand[today()] || [];
+  const weekStrength = Object.entries(S.hand).filter(([d, ids]) => ids.includes('h7') && (new Date(today()) - new Date(d)) / 864e5 < 7).length;
+  $view.innerHTML = `
+    <h2>Protocolo de manos y muñecas</h2>
+    <p class="muted">Diario, idealmente por la mañana. Sin forzar ni provocar dolor agudo.</p>
+    ${flare ? `<div class="banner red"><b>Modo brote:</b> solo calor y movilidad suave. Sin deslizamiento tendinoso ni fortalecimiento.</div>` : ''}
+    <div class="card">
+      ${HAND.map((h) => {
+        const blocked = flare && !h.brote;
+        const isDone = done.includes(h.id);
+        return `<div class="ex ${isDone ? 'done' : ''}" style="${blocked ? 'opacity:.5' : ''}">
+          <h3>${esc(h.n)}</h3>
+          <p class="muted">${esc(h.d)}</p>
+          ${h.why ? `<div class="note hand">${esc(h.why)}${h.stable ? ` Esta semana: ${weekStrength} de 2–3 días.` : ''}</div>` : ''}
+          ${blocked ? '' : `<div class="row" style="margin-top:10px">
+            ${h.min ? `<button class="small ghost" data-timer="${h.min * 60}" data-label="${esc(h.n)}">⏱ ${h.min} min</button>` : ''}
+            ${h.hold ? `<button class="small ghost" data-timer="${h.hold}" data-label="${esc(h.n)}">⏱ ${h.hold} s</button>` : ''}
+            <button class="small ${isDone ? '' : 'ghost'}" data-h="${h.id}">${isDone ? 'Hecho ✓' : 'Marcar hecho'}</button></div>`}
+        </div>`;
+      }).join('')}
+    </div>
+    <h2>Reglas para las manos</h2>
+    <div class="card"><ul class="clean">
+      <li>Pasa la carga al antebrazo, el codo y el hombro: no sostengas peso con los dedos.</li>
+      <li>Muñeca neutra: palmas enfrentadas.</li>
+      <li>Empuñaduras gruesas y acolchadas; straps en los ejercicios de tirón.</li>
+      <li>Apoya antebrazos o la palma abierta con los dedos estirados, nunca los nudillos.</li>
+    </ul></div>`;
+  $view.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => {
+    const id = b.dataset.h;
+    const arr = S.hand[today()] = S.hand[today()] || [];
+    const i = arr.indexOf(id);
+    i >= 0 ? arr.splice(i, 1) : arr.push(id);
+    save();
+    render();
+  });
+  $view.querySelectorAll('[data-timer]').forEach((b) => b.onclick = () => timer(+b.dataset.timer, b.dataset.label));
+}
+
+/* --- Registro --- */
+function viewRegistro() {
+  const logs = [...S.logs].filter((l) => l.post).reverse();
+  const last = logs.slice(0, 14).reverse();
+  const w = 300, h = 90;
+  const pts = (key) => last.map((l, i) => `${last.length < 2 ? w / 2 : (i * w) / (last.length - 1)},${h - (l[key].pain / 10) * h}`).join(' ');
+  $view.innerHTML = `
+    <h2>Registro</h2>
+    ${last.length ? `<div class="card">
+      <h3>Dolor antes y después (últimas ${last.length} sesiones)</h3>
+      <svg viewBox="-6 -6 ${w + 12} ${h + 12}" width="100%" role="img" aria-label="Evolución del dolor">
+        <line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="var(--line)"/>
+        <line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="var(--line)" stroke-dasharray="3 4"/>
+        <polyline points="${pts('pre')}" fill="none" stroke="var(--muted)" stroke-width="2.5"/>
+        <polyline points="${pts('post')}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>
+      </svg>
+      <p class="muted"><span style="color:var(--muted)">━</span> antes &nbsp; <span style="color:var(--brand)">━</span> después · escala 0–10</p>
+    </div>` : `<div class="card"><p class="muted">Aún no hay sesiones registradas.</p></div>`}
+    ${logs.map((l) => `<div class="card hist">
+      <div class="row"><b class="grow">${fmtDate(l.date)} · ${esc(l.title)}</b>
+      ${l.flare ? '<span class="pill red">Brote</span>' : l.reduce ? '<span class="pill amber">Reducida</span>' : ''}</div>
+      <p class="muted">Dolor ${l.pre.pain} → ${l.post.pain} · RPE ${l.post.rpe} · rigidez ${l.pre.stiff} min${l.post.sharp ? ' · dolor punzante' : ''}</p>
+      ${l.check ? `<p class="muted">24 h: ${l.check.longPain || l.check.swelling ? 'con molestias → volumen reducido' : 'sin molestias'}</p>` : ''}
+    </div>`).join('')}
+    ${S.alerts.length ? `<h2>Alarmas registradas</h2>${[...S.alerts].reverse().map((a) => `<div class="card hist"><b>${fmtDate(a.date)}</b><p class="muted">${a.items.map(esc).join(' · ')}</p></div>`).join('')}` : ''}`;
+}
+
+/* --- Perfil --- */
+function viewPerfil() {
+  $view.innerHTML = `
+    <h2>Perfil</h2>
+    ${profileForm(S.profile)}
+    <div class="stack" style="margin-top:16px">
+      <button id="saveP">Guardar cambios</button>
+      <button class="ghost" id="resetR">Quitar la reducción de volumen</button>
+      <button class="ghost" id="exp">Exportar mis datos</button>
+      <button class="ghost" id="wipe" style="color:var(--red)">Borrar todos los datos</button>
+    </div>
+    <p class="muted" style="margin-top:18px">Tus datos se guardan solo en este dispositivo.</p>`;
+  bindProfile();
+  document.getElementById('resetR').onclick = () => { S.reduce = false; save(); location.hash = '#hoy'; };
+  document.getElementById('exp').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+    a.download = 'rutina-articular-' + today() + '.json';
+    a.click();
+  };
+  document.getElementById('wipe').onclick = () => {
+    if (confirm('¿Borrar perfil, sesiones y registros? No se puede deshacer.')) { S = blank(); save(); location.hash = ''; render(); }
+  };
+}
+
+/* --- Banderas rojas --- */
+function flagsSheet() {
+  sheet(`
+    <h2 style="margin-top:0;color:var(--red)">Señales de alarma</h2>
+    <p>Si aparece alguna, <b>detén el ejercicio de inmediato</b> y consulta a tu médico.</p>
+    ${RED_FLAGS.map((f, i) => `<label class="opt"><input type="checkbox" name="rf" value="${i}"><span>${f}</span></label>`).join('')}
+    <div class="stack" style="margin-top:16px">
+      <button class="danger" id="rfSave">Tengo una de estas señales</button>
+      <button class="ghost" onclick="closeSheet()">Cerrar</button>
+    </div>`);
+  document.getElementById('rfSave').onclick = () => {
+    const items = [...document.querySelectorAll('input[name=rf]:checked')].map((i) => RED_FLAGS[+i.value]);
+    if (!items.length) return alert('Marca cuál de las señales tienes.');
+    S.alerts.push({ date: today(), items });
+    save();
+    sheet(`
+      <h2 style="margin-top:0;color:var(--red)">Detén el ejercicio</h2>
+      <p>Registraste: ${items.map(esc).join(', ')}.</p>
+      <p>Comunícate con tu médico o terapeuta hoy. Si hay hormigueo o pérdida de fuerza en brazos o manos, hay que descartar compromiso de la columna cervical.</p>
+      <button onclick="closeSheet();render()">Entendido</button>`);
+  };
+}
+document.getElementById('flagBtn').onclick = flagsSheet;
+
+/* ============================================================
+   UTILIDADES: hoja inferior y temporizador
+   ============================================================ */
+function sheet(html) {
+  $modal.innerHTML = `<div class="overlay"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+}
+function closeSheet() { $modal.innerHTML = ''; }
+
+let tInt = null;
+function timer(sec, label, thenRest) {
+  clearInterval(tInt);
+  let left = sec;
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  sheet(`
+    <p class="muted" style="text-align:center;margin:0">${esc(label)}</p>
+    <div class="timer" id="tv">${fmt(left)}</div>
+    <div class="stack"><button class="ghost" id="tStop">Cerrar</button></div>`);
+  document.getElementById('tStop').onclick = () => { clearInterval(tInt); closeSheet(); };
+  tInt = setInterval(() => {
+    left--;
+    const el = document.getElementById('tv');
+    if (!el) return clearInterval(tInt);
+    el.textContent = fmt(Math.max(0, left));
+    if (left <= 0) {
+      clearInterval(tInt);
+      beep();
+      if (thenRest) setTimeout(() => timer(thenRest, 'Descanso'), 600);
+      else el.textContent = '¡Listo!';
+    }
+  }, 1000);
+}
+function beep() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const o = c.createOscillator(); const g = c.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(0.2, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.6);
+    o.start(); o.stop(c.currentTime + 0.6);
+  } catch {}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
+window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
