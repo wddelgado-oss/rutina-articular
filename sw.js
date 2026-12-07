@@ -1,4 +1,4 @@
-const CACHE = 'rutina-articular-v1';
+const CACHE = 'rutina-articular-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {

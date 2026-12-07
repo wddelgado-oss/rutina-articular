@@ -413,13 +413,18 @@ function profileForm(p) {
     ${radios('lugar', { gym: 'Gimnasio', casa: 'En casa' }, p.lugar)}
     <h3 style="margin-top:18px">¿Qué articulación te molesta más?</h3>
     ${radios('joint', JOINTS, p.joint)}
-    <h3 style="margin-top:18px">Material que tienes en casa</h3>
-    ${Object.entries(eq).map(([k, v]) => `<label class="opt"><input type="checkbox" name="eq" value="${k}" ${p.eq[k] ? 'checked' : ''}><span>${v}</span></label>`).join('')}
+    <div id="eqBox" ${p.lugar === 'casa' ? '' : 'hidden'}>
+      <h3 style="margin-top:18px">Material que tienes en casa</h3>
+      ${Object.entries(eq).map(([k, v]) => `<label class="opt"><input type="checkbox" name="eq" value="${k}" ${p.eq[k] ? 'checked' : ''}><span>${v}</span></label>`).join('')}
+    </div>
     <h3 style="margin-top:18px">Seguridad cervical</h3>
     <label class="opt"><input type="checkbox" id="cerv" ${p.cervicalOk ? 'checked' : ''}><span>Ya tengo la evaluación cervical y autorización médica para hacer fuerza</span></label>`;
 }
 
 function bindProfile() {
+  document.querySelectorAll('input[name=lugar]').forEach((r) => r.onchange = () => {
+    document.getElementById('eqBox').hidden = r.value !== 'casa';
+  });
   document.getElementById('saveP').onclick = () => {
     const v = (n) => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
     const eq = {};
